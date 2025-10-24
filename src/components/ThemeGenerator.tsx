@@ -1,0 +1,273 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { Palette, Download, Wand2, Sparkles } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+
+interface ThemeConfig {
+  id: string;
+  name: string;
+  description: string;
+  primaryColor: string;
+  gradientFrom: string;
+  gradientTo: string;
+  backgroundStyle: string;
+  glassOpacity: string;
+  blurIntensity: string;
+  borderOpacity: string;
+  textContrast: string;
+}
+
+const THEME_PRESETS: ThemeConfig[] = [
+  {
+    id: 'lovable',
+    name: 'Lovable Classic',
+    description: 'Clean and professional design inspired by lovable.dev',
+    primaryColor: 'rgb(147 51 234)', // purple-600
+    gradientFrom: 'from-slate-50',
+    gradientTo: 'to-white',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/80',
+    blurIntensity: 'backdrop-blur-xl',
+    borderOpacity: 'border-slate-200/50',
+    textContrast: 'text-slate-900'
+  },
+  {
+    id: 'aurora',
+    name: 'Aurora Borealis',
+    description: 'Mystical northern lights theme with dynamic colors',
+    primaryColor: 'rgb(34 197 94)', // green-500
+    gradientFrom: 'from-emerald-900/40',
+    gradientTo: 'to-cyan-900/40',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/5',
+    blurIntensity: 'backdrop-blur-md',
+    borderOpacity: 'border-white/20',
+    textContrast: 'text-white'
+  },
+  {
+    id: 'sunset',
+    name: 'Golden Sunset',
+    description: 'Warm and inviting sunset-inspired theme',
+    primaryColor: 'rgb(251 146 60)', // orange-400
+    gradientFrom: 'from-orange-900/40',
+    gradientTo: 'to-rose-900/40',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/8',
+    blurIntensity: 'backdrop-blur-md',
+    borderOpacity: 'border-white/15',
+    textContrast: 'text-white'
+  },
+  {
+    id: 'ocean',
+    name: 'Deep Ocean',
+    description: 'Calm and serene deep ocean theme',
+    primaryColor: 'rgb(59 130 246)', // blue-500
+    gradientFrom: 'from-blue-900/40',
+    gradientTo: 'to-indigo-900/40',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/6',
+    blurIntensity: 'backdrop-blur-md',
+    borderOpacity: 'border-white/18',
+    textContrast: 'text-white'
+  },
+  {
+    id: 'forest',
+    name: 'Enchanted Forest',
+    description: 'Natural and organic forest-inspired theme',
+    primaryColor: 'rgb(34 197 94)', // green-500
+    gradientFrom: 'from-green-900/35',
+    gradientTo: 'to-emerald-900/35',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/7',
+    blurIntensity: 'backdrop-blur-md',
+    borderOpacity: 'border-white/16',
+    textContrast: 'text-white'
+  },
+  {
+    id: 'cosmic',
+    name: 'Cosmic Purple',
+    description: 'Space-inspired theme with cosmic vibes',
+    primaryColor: 'rgb(168 85 247)', // purple-500
+    gradientFrom: 'from-purple-900/40',
+    gradientTo: 'to-indigo-900/40',
+    backgroundStyle: 'bg-gradient-to-br',
+    glassOpacity: 'bg-white/5',
+    blurIntensity: 'backdrop-blur-md',
+    borderOpacity: 'border-white/12',
+    textContrast: 'text-white'
+  }
+];
+
+interface ThemeGeneratorProps {
+  onThemeChange?: (theme: ThemeConfig) => void;
+  currentTheme?: string;
+}
+
+const ThemeGenerator: React.FC<ThemeGeneratorProps> = ({ onThemeChange, currentTheme = 'lovable' }) => {
+  const [selectedTheme, setSelectedTheme] = useState(currentTheme);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const applyTheme = (themeId: string) => {
+    const theme = THEME_PRESETS.find(t => t.id === themeId);
+    if (!theme) return;
+
+    setSelectedTheme(themeId);
+    
+    // Apply theme to document root
+    const root = document.documentElement;
+    
+    // Update CSS custom properties
+    root.style.setProperty('--theme-primary', theme.primaryColor);
+    
+    // Apply theme classes to body
+    const body = document.body;
+    body.className = body.className.replace(/theme-\w+/g, '');
+    body.classList.add(`theme-${themeId}`);
+    
+    // Notify parent component
+    if (onThemeChange) {
+      onThemeChange(theme);
+    }
+
+    toast({
+      title: 'Theme Applied',
+      description: `Successfully applied ${theme.name} theme`,
+    });
+  };
+
+  const generateRandomTheme = () => {
+    setIsGenerating(true);
+    
+    // Simulate theme generation
+    setTimeout(() => {
+      const randomTheme = THEME_PRESETS[Math.floor(Math.random() * THEME_PRESETS.length)];
+      applyTheme(randomTheme.id);
+      setIsGenerating(false);
+      
+      toast({
+        title: 'Random Theme Generated',
+        description: `Generated and applied ${randomTheme.name}`,
+      });
+    }, 1500);
+  };
+
+  const exportTheme = () => {
+    const theme = THEME_PRESETS.find(t => t.id === selectedTheme);
+    if (!theme) return;
+
+    const themeCSS = `
+/* ${theme.name} Theme - Generated by Giga */
+:root {
+  --theme-primary: ${theme.primaryColor};
+}
+
+.theme-${theme.id} {
+  ${theme.backgroundStyle} ${theme.gradientFrom} ${theme.gradientTo};
+}
+
+.glass-effect {
+  ${theme.glassOpacity} ${theme.blurIntensity};
+  border: 1px solid;
+  ${theme.borderOpacity};
+}
+
+.theme-text {
+  ${theme.textContrast};
+}
+`;
+
+    const blob = new Blob([themeCSS], { type: 'text/css' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${theme.id}-theme.css`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: 'Theme Exported',
+      description: 'Theme CSS file has been downloaded',
+    });
+  };
+
+  const currentThemeConfig = THEME_PRESETS.find(t => t.id === selectedTheme);
+
+  return (
+    <div className="flex items-center gap-2">
+      <Select value={selectedTheme} onValueChange={applyTheme}>
+        <SelectTrigger className="w-[160px] bg-white/80 border-slate-200 dark:bg-slate-800 dark:border-slate-600">
+          <SelectValue>
+            <div className="flex items-center gap-2">
+              <Palette className="h-4 w-4" />
+              <span className="text-sm">{currentThemeConfig?.name || 'Theme'}</span>
+            </div>
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent className="bg-white/95 backdrop-blur-xl border-slate-200 dark:bg-slate-800/95 dark:border-slate-600">
+          {THEME_PRESETS.map((theme) => (
+            <SelectItem 
+              key={theme.id} 
+              value={theme.id}
+              className="cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700"
+            >
+              <div className="flex items-center gap-3 w-full">
+                <div 
+                  className="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600"
+                  style={{ backgroundColor: theme.primaryColor }}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium">{theme.name}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {theme.description}
+                  </div>
+                </div>
+              </div>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={generateRandomTheme}
+        disabled={isGenerating}
+        className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-300 dark:hover:text-white"
+      >
+        {isGenerating ? (
+          <Sparkles className="h-4 w-4 animate-spin" />
+        ) : (
+          <Wand2 className="h-4 w-4" />
+        )}
+      </Button>
+
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={exportTheme}
+        className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-300 dark:hover:text-white"
+      >
+        <Download className="h-4 w-4" />
+      </Button>
+
+      {currentThemeConfig && (
+        <Badge 
+          variant="secondary"
+          className="ml-2 bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+        >
+          {currentThemeConfig.name}
+        </Badge>
+      )}
+    </div>
+  );
+};
+
+export default ThemeGenerator;

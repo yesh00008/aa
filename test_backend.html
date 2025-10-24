@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-area { margin: 20px 0; }
+        button { padding: 10px 20px; margin: 5px; }
+        .response { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 8px; white-space: pre-wrap; }
+        .loading { color: #666; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Giga Backend Test</h1>
+    
+    <div class="test-area">
+        <h3>Test Backend Connection</h3>
+        <button onclick="testHealth()">Test Health</button>
+        <div id="healthResult" class="response"></div>
+    </div>
+    
+    <div class="test-area">
+        <h3>Test AI Responses</h3>
+        <button onclick="testAI('What is AI?')">Test: "What is AI?"</button>
+        <button onclick="testAI('Create a Python function')">Test: "Create a Python function"</button>
+        <button onclick="testAI('How to debug JavaScript?')">Test: "How to debug JavaScript?"</button>
+        <div id="aiResult" class="response"></div>
+    </div>
+
+    <script>
+        async function testHealth() {
+            const result = document.getElementById('healthResult');
+            result.innerHTML = '<span class="loading">Testing backend health...</span>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/health');
+                const data = await response.json();
+                result.innerHTML = `<span class="success">✓ Backend is healthy!</span>\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ Backend connection failed:</span>\n${error.message}`;
+            }
+        }
+
+        async function testAI(prompt) {
+            const result = document.getElementById('aiResult');
+            result.innerHTML = `<span class="loading">Testing AI response for: "${prompt}"...</span>`;
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        model: 'deepseek-v3'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                result.innerHTML = `<span class="success">✓ AI Response Generated!</span>\n\nPrompt: "${prompt}"\nModel: ${data.model}\nTokens: ${data.usage.tokens}\n\nResponse:\n${data.response}`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ AI request failed:</span>\n${error.message}`;
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = function() {
+            testHealth();
+        };
+    </script>
+</body>
+</html>
